@@ -1,0 +1,116 @@
+import React, { useState, useEffect } from 'react';
+import { Clock, Calendar, Sparkles } from 'lucide-react';
+
+const App = () => {
+  const [timeLeft, setTimeLeft] = useState({
+    days: 0,
+    hours: 0,
+    minutes: 0,
+    seconds: 0
+  });
+
+  useEffect(() => {
+    // Target date: January 1, 2026, 00:00:00
+    const targetDate = new Date('January 1, 2026 00:00:00').getTime();
+
+    const calculateTimeLeft = () => {
+      const now = new Date().getTime();
+      const difference = targetDate - now;
+
+      if (difference > 0) {
+        setTimeLeft({
+          days: Math.floor(difference / (1000 * 60 * 60 * 24)),
+          hours: Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
+          minutes: Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60)),
+          seconds: Math.floor((difference % (1000 * 60)) / 1000)
+        });
+      } else {
+        // Countdown finished
+        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+      }
+    };
+
+    // Initial calculation
+    calculateTimeLeft();
+
+    // Update every second
+    const timer = setInterval(calculateTimeLeft, 1000);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  const TimeUnit = ({ value, label }) => (
+    <div className="flex flex-col items-center justify-center p-4 bg-slate-800/50 backdrop-blur-sm rounded-2xl border border-slate-700 min-w-[100px] shadow-xl">
+      <span className="text-4xl md:text-6xl font-black text-blue-400 font-mono tracking-tighter">
+        {value.toString().padStart(2, '0')}
+      </span>
+      <span className="text-xs md:text-sm font-bold text-slate-400 uppercase tracking-widest mt-2">
+        {label}
+      </span>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col items-center justify-center p-6 selection:bg-blue-500/30">
+      {/* Background Decorative Elements */}
+      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
+        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-600/10 rounded-full blur-[120px]" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-purple-600/10 rounded-full blur-[120px]" />
+      </div>
+
+      <main className="z-10 w-full max-w-4xl flex flex-col items-center space-y-12">
+        {/* Header Section */}
+        <header className="text-center space-y-4">
+          <div className="inline-flex items-center gap-2 px-4 py-2 bg-blue-500/10 border border-blue-500/20 rounded-full mb-4">
+            <Sparkles size={16} className="text-blue-400 animate-pulse" />
+            <span className="text-sm font-medium text-blue-300">The Final Countdown</span>
+          </div>
+          <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-blue-200 to-slate-400">
+            Welcome 2026
+          </h1>
+          <p className="text-slate-400 text-lg md:text-xl max-w-lg mx-auto leading-relaxed">
+            Time waits for no one. We are rapidly approaching the dawn of a new year.
+          </p>
+        </header>
+
+        {/* Countdown Grid */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 w-full">
+          <TimeUnit value={timeLeft.days} label="Days" />
+          <TimeUnit value={timeLeft.hours} label="Hours" />
+          <TimeUnit value={timeLeft.minutes} label="Minutes" />
+          <TimeUnit value={timeLeft.seconds} label="Seconds" />
+        </div>
+
+        {/* Footer Info */}
+        <footer className="flex flex-wrap items-center justify-center gap-8 pt-8 border-t border-slate-800 w-full max-w-2xl">
+          <div className="flex items-center gap-3 text-slate-400">
+            <div className="p-2 bg-slate-900 rounded-lg border border-slate-800">
+              <Calendar size={20} className="text-blue-400" />
+            </div>
+            <div className="flex flex-col">
+              <span className="text-xs uppercase font-bold text-slate-500">Target Date</span>
+              <span className="text-sm font-medium">January 1st, 2026</span>
+            </div>
+          </div>
+          
+          <div className="flex items-center gap-3 text-slate-400">
+            <div className="p-2 bg-slate-900 rounded-lg border border-slate-800">
+              <Clock size={20} className="text-purple-400" />
+            </div>
+            <div className="flex flex-col">
+              <span className="text-xs uppercase font-bold text-slate-500">Current Local</span>
+              <span className="text-sm font-medium">{new Date().toLocaleTimeString()}</span>
+            </div>
+          </div>
+        </footer>
+
+        {/* Motivation Quote */}
+        <p className="text-sm italic text-slate-500 mt-8">
+          "The best time for new beginnings is now."
+        </p>
+      </main>
+    </div>
+  );
+};
+
+export default App;
